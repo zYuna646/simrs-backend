@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { RoleService } from './role.service';
 import { CreateRoleDto } from './dto/create-role.dto';
@@ -14,8 +15,10 @@ import { UpdateRoleDto } from './dto/update-role.dto';
 import { FilterRoleDto } from './dto/filter-role.dto';
 import { ApiResponse } from '../common/interfaces/api-response.interface';
 import { Role } from './entities/role.entity';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('role')
+@UseGuards(JwtAuthGuard)
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
