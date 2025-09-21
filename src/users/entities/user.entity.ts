@@ -10,8 +10,8 @@ import { Puskesma } from '../../puskesmas/entities/puskesma.entity';
 
 @Entity()
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column()
   name: string;
@@ -23,14 +23,14 @@ export class User {
   password: string;
 
   @Column()
-  role_id: number;
+  role_id: string;
 
   @ManyToOne(() => Role)
   @JoinColumn({ name: 'role_id' })
   role: Role;
 
   @Column({ nullable: true })
-  puskesmas_id: number | null;
+  puskesmas_id: string | null;
 
   @ManyToOne(() => Puskesma, { nullable: true })
   @JoinColumn({ name: 'puskesmas_id' })

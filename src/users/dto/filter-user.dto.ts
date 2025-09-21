@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsNumber } from 'class-validator';
+import { IsOptional, IsString, IsNumber, IsUUID } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class FilterUserDto {
@@ -17,12 +17,10 @@ export class FilterUserDto {
   limit?: number;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  role_id?: number;
+  @IsUUID()
+  role_id?: string;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  puskesmas_id?: number;
+  @IsUUID()
+  puskesmas_id?: string;
 }

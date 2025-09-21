@@ -101,7 +101,7 @@ export class PuskesmasService {
     }
   }
 
-  async findOne(id: number): Promise<ApiResponse<Puskesma>> {
+  async findOne(id: string): Promise<ApiResponse<Puskesma>> {
     try {
       const puskesma = await this.puskesmasRepository.findOneBy({ id });
       if (!puskesma) {
@@ -138,7 +138,7 @@ export class PuskesmasService {
   }
 
   async update(
-    id: number,
+    id: string,
     updatePuskesmaDto: UpdatePuskesmaDto,
   ): Promise<ApiResponse<Puskesma>> {
     try {
@@ -190,7 +190,7 @@ export class PuskesmasService {
     }
   }
 
-  async remove(id: number): Promise<ApiResponse<{ deleted: boolean }>> {
+  async remove(id: string): Promise<ApiResponse<{ deleted: boolean }>> {
     try {
       const puskesma = await this.puskesmasRepository.findOneBy({ id });
       if (!puskesma) {

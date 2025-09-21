@@ -68,13 +68,20 @@ export class UsersService {
       const skip = (page - 1) * limit;
 
       const queryBuilder = this.usersRepository.createQueryBuilder('user');
-      queryBuilder.select([
-        'user.id',
-        'user.name',
-        'user.email',
-        'user.role_id',
-        'user.puskesmas_id',
-      ]);
+      queryBuilder
+        .leftJoinAndSelect('user.role', 'role')
+        .leftJoinAndSelect('user.puskesmas', 'puskesmas')
+        .select([
+          'user.id',
+          'user.name',
+          'user.email',
+          'user.role_id',
+          'user.puskesmas_id',
+          'role.id',
+          'role.name',
+          'puskesmas.id',
+          'puskesmas.name',
+        ]);
 
       if (search) {
         queryBuilder.where(
@@ -131,11 +138,26 @@ export class UsersService {
     }
   }
 
-  async findOne(id: number): Promise<ApiResponse<User>> {
+  async findOne(id: string): Promise<ApiResponse<User>> {
     try {
       const user = await this.usersRepository.findOne({
         where: { id },
-        select: ['id', 'name', 'email', 'role_id', 'puskesmas_id'],
+        relations: ['role', 'puskesmas'],
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role_id: true,
+          puskesmas_id: true,
+          role: {
+            id: true,
+            name: true
+          },
+          puskesmas: {
+            id: true,
+            name: true
+          }
+        },
       });
 
       if (!user) {
@@ -173,7 +195,7 @@ export class UsersService {
   }
 
   async update(
-    id: number,
+    id: string,
     updateUserDto: UpdateUserDto,
   ): Promise<ApiResponse<User>> {
     try {
@@ -201,7 +223,22 @@ export class UsersService {
       await this.usersRepository.update(id, updateUserDto);
       const updatedUser = await this.usersRepository.findOne({
         where: { id },
-        select: ['id', 'name', 'email', 'role_id', 'puskesmas_id'],
+        relations: ['role', 'puskesmas'],
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role_id: true,
+          puskesmas_id: true,
+          role: {
+            id: true,
+            name: true
+          },
+          puskesmas: {
+            id: true,
+            name: true
+          }
+        },
       });
 
       if (!updatedUser) {
@@ -235,7 +272,7 @@ export class UsersService {
     }
   }
 
-  async remove(id: number): Promise<ApiResponse<{ deleted: boolean }>> {
+  async remove(id: string): Promise<ApiResponse<{ deleted: boolean }>> {
     try {
       const user = await this.usersRepository.findOneBy({ id });
       if (!user) {

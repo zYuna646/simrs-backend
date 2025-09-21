@@ -38,7 +38,7 @@ export class UsersController {
 
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<ApiResponse<User>> {
-    return this.usersService.findOne(+id);
+    return this.usersService.findOne(id);
   }
 
   @Patch(':id')
@@ -46,13 +46,13 @@ export class UsersController {
     @Param('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
   ): Promise<ApiResponse<User>> {
-    return this.usersService.update(+id, updateUserDto);
+    return this.usersService.update(id, updateUserDto);
   }
 
   @Delete(':id')
   async remove(
     @Param('id') id: string,
   ): Promise<ApiResponse<{ deleted: boolean }>> {
-    return this.usersService.remove(+id);
+    return this.usersService.remove(id);
   }
 }

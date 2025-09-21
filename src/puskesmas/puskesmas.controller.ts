@@ -38,7 +38,7 @@ export class PuskesmasController {
 
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<ApiResponse<Puskesma>> {
-    return this.puskesmasService.findOne(+id);
+    return this.puskesmasService.findOne(id);
   }
 
   @Patch(':id')
@@ -46,13 +46,13 @@ export class PuskesmasController {
     @Param('id') id: string,
     @Body() updatePuskesmaDto: UpdatePuskesmaDto,
   ): Promise<ApiResponse<Puskesma>> {
-    return this.puskesmasService.update(+id, updatePuskesmaDto);
+    return this.puskesmasService.update(id, updatePuskesmaDto);
   }
 
   @Delete(':id')
   async remove(
     @Param('id') id: string,
   ): Promise<ApiResponse<{ deleted: boolean }>> {
-    return this.puskesmasService.remove(+id);
+    return this.puskesmasService.remove(id);
   }
 }
