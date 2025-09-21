@@ -8,28 +8,30 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/create-auth.dto';
 import * as bcrypt from 'bcrypt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
 
-  constructor(private jwtService: JwtService) {}
+  constructor(
+    private jwtService: JwtService,
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
+  ) {}
 
   async login(loginDto: LoginDto) {
     try {
-      // Simulasi login - Dalam implementasi nyata, Anda akan memeriksa user dari database
-      // Contoh: const user = await this.userRepository.findOne({ where: { email: loginDto.email } });
-
-      // Untuk demo, kita gunakan user statis
-      const user = {
-        id: 1,
-        email: 'admin@example.com',
-        password: await bcrypt.hash('password123', 10),
-        roles: ['admin'],
-      };
+      // Cari user berdasarkan email
+      const user = await this.usersRepository.findOne({
+        where: { email: loginDto.email },
+        relations: ['role'],
+      });
 
       // Verifikasi email
-      if (user.email !== loginDto.email) {
+      if (!user) {
         throw new UnauthorizedException('Email atau password salah');
       }
 
@@ -46,13 +48,15 @@ export class AuthService {
       const payload = {
         sub: user.id,
         email: user.email,
-        roles: user.roles,
+        name: user.name,
+        role_id: user.role_id,
+        puskesmas_id: user.puskesmas_id,
       };
 
       return {
-        statusCode: HttpStatus.OK,
+        code: HttpStatus.OK,
+        status: true,
         message: 'Login berhasil',
-        success: true,
         data: this.jwtService.sign(payload),
       };
     } catch (error) {
@@ -75,15 +79,22 @@ export class AuthService {
   async verifyToken(token: string) {
     try {
       const payload = this.jwtService.verify(token);
+
+      // Cari user berdasarkan id
+      const user = await this.usersRepository.findOne({
+        where: { id: payload.sub },
+        relations: ['role', 'puskesmas'],
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('User tidak ditemukan');
+      }
+
       return {
-        statusCode: HttpStatus.OK,
+        code: HttpStatus.OK,
+        status: true,
         message: 'Token valid',
-        success: true,
-        data: {
-          id: payload.sub,
-          email: payload.email,
-          roles: payload.roles,
-        },
+        data: user,
       };
     } catch (error) {
       this.logger.error(

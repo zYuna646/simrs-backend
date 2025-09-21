@@ -7,6 +7,8 @@ import { AppService } from './app.service';
 import { RoleModule } from './role/role.module';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { AuthModule } from './auth/auth.module';
+import { PuskesmasModule } from './puskesmas/puskesmas.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -31,6 +33,8 @@ import { AuthModule } from './auth/auth.module';
     }),
     RoleModule,
     AuthModule,
+    PuskesmasModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [
